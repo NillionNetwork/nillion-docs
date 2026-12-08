@@ -91,7 +91,7 @@ await client.post({
 - **Post within 25 minutes** of signing (`ladder.postByMs`), or build the ladder again.
 - **Sign the trader's actions with `hypercoreSignUserAction`**, not your wallet library's `signTypedData`.
 - **Keep the posting key unrelated to the trader.** If the trader's own address posts, anyone can link the covenant to the account.
-- **One agent per app.** An account can hold only three agent keys. `hypercoreAppAgent` gives one reusable agent for each app and trader. The SDK README has the details.
+- **One agent per app.** An account can hold only three agent keys. `hypercoreAppAgent` gives one reusable agent for each app and trader.
 
 Read the outcome with `hypercoreOrderStatus('testnet', trader, ladder.labelBase, 0)`.
 
@@ -101,10 +101,13 @@ You cannot cancel a Hyperliquid covenant on-chain. Revoke the agent at the excha
 
 ## What to tell traders
 
-- Nobody knows the order before `k` nodes act, and nothing on Ethereum names the trader's account.
-- The funds stay on the exchange. The order fills at the limit price or better, or not at all.
-- Any `k` nodes together could rebuild the order early. If fewer than `k` nodes are online when the level is hit, nothing happens.
-- The SDK README has the full trust statement. Show it to traders in your app.
+Show these points to traders in your app before they approve the agent.
+
+- **Private until it fires.** Nobody knows the order before `k` nodes act, and nothing on Ethereum names the trader's account. Anyone who watches the account can see that an agent was approved, and roughly when.
+- **The funds stay on the exchange.** The agent can place and cancel orders, change leverage, and move funds to sub-accounts or vaults. It cannot withdraw. Your app must not keep the agent key.
+- **The order fills at most once**, at the limit price or better, or not at all.
+- **It relies on the committee.** The order fires when `k` of the committee's nodes agree that the level is hit, so the trader trusts them to act honestly and on time. The app picks the committee.
+- **Revoking the agent cancels every covenant** of your app for that trader.
 
 ## Where next
 

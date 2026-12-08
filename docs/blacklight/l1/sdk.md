@@ -99,7 +99,7 @@ The `TriggerMarket` contract reports its rule set with `PROTOCOL_VERSION()`.
 | Network | Protocol version | SDK |
 | --- | --- | --- |
 | Mainnet | **1** | `latest` (0.6.1) or `next` |
-| Testnet (Sepolia) | **3**. Adds the [private relay](/blacklight/l1/private-relay), [Hyperliquid covenants](/blacklight/l1/hyperliquid) and [cancel](#cancel-a-covenant). | `next` (0.8.0-rc.2) |
+| Testnet (Sepolia) | **3**. Adds the [private relay](/blacklight/l1/private-relay), [Hyperliquid covenants](/blacklight/l1/hyperliquid) and [cancel](#cancel-a-covenant). | `next` (0.8.0-rc.3) |
 
 ```bash
 npm install @nillion/covenants-sdk@next viem
