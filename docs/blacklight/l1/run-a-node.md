@@ -77,7 +77,9 @@ Send the operator a little ETH so it can post shares and rotate its key.
 
 ### 7. You are live
 
-The node detects the registration on-chain within seconds and starts working. No restart needed.
+The node detects the registration on-chain within seconds and starts working. No restart needed. Then [back up its state](#back-up-the-nodes-state-file) every hour.
+
+On testnet, a node can also serve private relay and Hyperliquid covenants. See [Run a relay node](/blacklight/l1/run-a-relay-node).
 
 The node never holds your owner key. It only holds its own operator key, which is a hot key with no authority over your stake or earnings.
 
@@ -93,28 +95,32 @@ Stake and earnings always follow the **owner**, which is why losing the node's s
 
 ## Back up the node's state file
 
-On first boot the node writes its operator key and its IBE master secret to a state file in its Docker volume. **Back this file up once**, right after that first boot, while the container is still running:
+The node keeps its operator key, its node ID and its IBE master secrets in a state file in its Docker volume.
+
+**Back up every hour, not once.** The node makes a new master secret before each key expires (every 30 days on mainnet, every 15 days on testnet), and the new secret is only in the live state file. A covenant is sealed to the key that is valid when it is posted. If you restore an old backup, the node logs `ORPHANED KEY` and cannot open covenants sealed to keys made after that backup.
+
+Copy the whole state directory, while the container is running:
 
 <Tabs groupId="network" queryString="network">
   <TabItem value="mainnet" label="Mainnet" default>
 
 ```bash
-docker cp blacklight-l1-node-mainnet:/data/state/node-state.json ./blacklight-l1-node-state-mainnet-backup.json
+docker cp blacklight-l1-node-mainnet:/data/state ./blacklight-l1-node-state-mainnet-$(date -u +%Y%m%dT%H%M%SZ)
 ```
 
   </TabItem>
   <TabItem value="testnet" label="Testnet">
 
 ```bash
-docker cp blacklight-l1-node:/data/state/node-state.json ./blacklight-l1-node-state-backup.json
+docker cp blacklight-l1-node:/data/state ./blacklight-l1-node-state-$(date -u +%Y%m%dT%H%M%SZ)
 ```
 
   </TabItem>
 </Tabs>
 
-The app shows the same command at step 4. `docker cp` needs the container to be running: the run command uses `--rm`, so a stopped container is gone, and you would have to start the node again to copy the file out.
+Run it every hour (for example with cron; in a crontab, write each `%` as `\%`), and keep the copies off the machine. `docker cp` needs the container to be running: the run command uses `--rm`, so a stopped container is gone, and you would have to start the node again to copy the files out.
 
-The operator key is never rotated, so a single backup stays a valid rescue for the life of the node even after many key rotations. Treat it like a wallet private key: it is unencrypted, and anyone holding it can act as your node.
+Treat every backup like a wallet private key: it is unencrypted, and anyone holding it can act as your node.
 
 Losing it does **not** cost you your stake or your earnings — both follow your owner wallet. It costs you this node: you would have to register a new one, and any work already assigned to the old one goes unpaid.
 
@@ -149,7 +155,7 @@ docker run -it --rm --init --name blacklight-l1-node \
   -e CONFIG_ADDRESS=0x137c8BFdEd755FD61486e648b2494BE1A1264619 \
   -e STATE_FILE=/data/state/node-state.json \
   -e FEED_MODE=real \
-  ghcr.io/nillionnetwork/blacklight-l1-node/node:0.2.6
+  ghcr.io/nillionnetwork/blacklight-l1-node/node:0.4.0-rc.2
 ```
 
   </TabItem>
@@ -158,15 +164,16 @@ docker run -it --rm --init --name blacklight-l1-node \
 - **Windows:** put the command on one line and drop the `\` line breaks.
 - **Image tag:** the app always shows the current one. If it differs from the tag here, use the app's.
 - **Keep the volume name.** A different volume name starts a node with new keys, which would need registering again.
+- **To upgrade,** back up, stop the node, and run the same command with the new tag. The state and the variables stay the same.
 
 If the node was down long enough for its key to expire, it was removed from emissions and stopped earning NIL. On startup it rotates a fresh key; then open the node in the app and click **Rejoin emissions**. Emissions resume from that moment.
 
 ### Moving to a new machine
 
-You need the state file backup from the [section above](#back-up-the-nodes-state-file).
+You need your newest backup from the [section above](#back-up-the-nodes-state-file).
 
 1. **Stop the node on the old machine.** Never run two copies with the same state file: both would act as the same node.
-2. **On the new machine,** install Docker, put the backup file in your current directory, and restore it into the node's volume **before** starting the node:
+2. **On the new machine,** install Docker, put the backup folder in your current directory as `blacklight-l1-node-state-backup`, and restore it into the node's volume **before** starting the node:
 
    <Tabs groupId="network" queryString="network">
      <TabItem value="mainnet" label="Mainnet" default>
@@ -174,10 +181,10 @@ You need the state file backup from the [section above](#back-up-the-nodes-state
    ```bash
    docker run --rm --user root \
      -v blacklight-l1-node-state-mainnet:/data/state \
-     -v "$PWD":/backup \
-     --entrypoint install \
+     -v "$PWD/blacklight-l1-node-state-backup":/backup:ro \
+     --entrypoint sh \
      ghcr.io/nillionnetwork/blacklight-l1-node/node:0.2.6 \
-     -o dusk -g dusk -m 600 /backup/blacklight-l1-node-state-mainnet-backup.json /data/state/node-state.json
+     -c 'cp -a /backup/. /data/state/ && chown -R dusk:dusk /data/state && chmod 600 /data/state/node-state.json'
    ```
 
      </TabItem>
@@ -186,16 +193,16 @@ You need the state file backup from the [section above](#back-up-the-nodes-state
    ```bash
    docker run --rm --user root \
      -v blacklight-l1-node-state:/data/state \
-     -v "$PWD":/backup \
-     --entrypoint install \
-     ghcr.io/nillionnetwork/blacklight-l1-node/node:0.2.6 \
-     -o dusk -g dusk -m 600 /backup/blacklight-l1-node-state-backup.json /data/state/node-state.json
+     -v "$PWD/blacklight-l1-node-state-backup":/backup:ro \
+     --entrypoint sh \
+     ghcr.io/nillionnetwork/blacklight-l1-node/node:0.4.0-rc.2 \
+     -c 'cp -a /backup/. /data/state/ && chown -R dusk:dusk /data/state && chmod 600 /data/state/node-state.json'
    ```
 
      </TabItem>
    </Tabs>
 
-   This copies the file into the volume, owned by the node's user and readable only by it. On Windows, use one line; in cmd.exe, replace `"$PWD"` with `"%cd%"`.
+   This copies the files into the volume, owned by the node's user. On Windows, use one line; in cmd.exe, replace `"$PWD/blacklight-l1-node-state-backup"` with `"%cd%\blacklight-l1-node-state-backup"`.
 3. **Start the node** with the run command above. It boots as the same node, with the same operator address the app shows for it.
 
 If the node prints a **REGISTRATION REQUIRED** card instead, it did not find the restored file and generated new keys. Stop it and repeat step 2, which overwrites them. Don't register the new keys: that creates a second node.

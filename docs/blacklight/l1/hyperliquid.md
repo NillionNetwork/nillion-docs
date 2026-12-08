@@ -1,0 +1,113 @@
+---
+title: Hyperliquid covenants
+description: Hyperliquid covenants on Blacklight L1. Seal a trader's pre-signed Hyperliquid order to a committee, and the committee sends it to Hyperliquid when the condition holds.
+sidebar_label: Hyperliquid covenants
+---
+
+# Hyperliquid covenants
+
+:::caution Testnet only
+
+Hyperliquid covenants run on the **Sepolia testnet and the Hyperliquid testnet only** for now. Mainnet does not have them yet.
+
+:::
+
+In a **Hyperliquid covenant**, the sealed payload is a trader's own pre-signed order for a Hyperliquid perpetual. When the condition holds, the committee sends the order to Hyperliquid. Use it for a private stop loss, take profit or entry: nobody sees the order before it fires.
+
+The orders go to **HyperCore**, Hyperliquid's own exchange layer with its order book. They do not use HyperEVM or a smart contract. This is why the SDK functions and the node settings have `hypercore` in their names.
+
+## How it works
+
+1. **The app signs the order** with an agent key, as a ladder of copies that covers the covenant's lifetime.
+2. **The trader approves the agent** at the exchange. The agent can place orders, but it cannot withdraw funds.
+3. **The app posts the covenant** on Sepolia. It needs no ETH deposit; the NIL fee is the only cost.
+4. **The nodes watch the exchange's mark price.** When the condition holds, they exchange their shares over the [private relay](/blacklight/l1/private-relay), rebuild the order and send it to the exchange.
+
+The order executes at most once. Nothing comes back on-chain: read the outcome from the exchange.
+
+## Build and post one
+
+:::tip Building with a coding agent?
+
+The **Agentic coding** brief at the top of [Build a Covenants app](/blacklight/l1/sdk) tells your agent how to use Hyperliquid covenants. Give it to your agent before you start.
+
+:::
+
+A stop loss: sell 0.01 ETH, reduce-only, when the ETH mark price falls to 3,000 USD or below.
+
+```ts
+import { parseAbi } from 'viem';
+import {
+  buildHyperCoreLadder,
+  connect,
+  hypercoreAssets,
+  hypercoreSignUserAction,
+} from '@nillion/covenants-sdk';
+
+// pub, wallet: viem clients on Sepolia. Use a posting key that is not the trader's address.
+// trader: the trader's Hyperliquid address. traderWallet: a viem wallet client for the trader.
+const client = await connect({ pub, wallet });
+
+const assets = await hypercoreAssets('testnet');
+const maxTtl = await pub.readContract({
+  address: client.addr.config,
+  abi: parseAbi(['function maxTTL() view returns (uint32)']),
+  functionName: 'maxTTL',
+});
+
+// 1. Sign the order ladder.
+const ladder = await buildHyperCoreLadder({
+  network: 'testnet',
+  user: trader,
+  order: { asset: assets.ETH.index, isBuy: false, price: '2850', size: '0.01', reduceOnly: true },
+  condition: 'ETH <= 3000',
+  assets,
+  horizonSecs: 7 * 86_400,
+  maxTtlSecs: Number(maxTtl),
+});
+
+// 2. The trader approves the agent. Check that the exchange answers "status": "ok".
+const approval = await hypercoreSignUserAction(ladder.approveAgentAction!, traderWallet);
+await fetch('https://api.hyperliquid-testnet.xyz/exchange', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(approval),
+});
+
+// 3. Post the covenant to nodes that serve Hyperliquid.
+const committee = await client.selectCommittee({ m: 5, k: 3, covenantVersion: 3 });
+await client.post({
+  payload: ladder.payload,
+  mode: 'PRIVATE_CONDITION',
+  conditionRecord: ladder.record,
+  keys: committee.keys,
+  k: committee.k,
+  ttl: ladder.ttlSecs,
+  ceilingWei: 0n,
+  postByMs: ladder.postByMs,
+});
+```
+
+- **Post within 25 minutes** of signing (`ladder.postByMs`), or build the ladder again.
+- **Sign the trader's actions with `hypercoreSignUserAction`**, not your wallet library's `signTypedData`.
+- **Keep the posting key unrelated to the trader.** If the trader's own address posts, anyone can link the covenant to the account.
+- **One agent per app.** An account can hold only three agent keys. `hypercoreAppAgent` gives one reusable agent for each app and trader. The SDK README has the details.
+
+Read the outcome with `hypercoreOrderStatus('testnet', trader, ladder.labelBase, 0)`.
+
+## Cancel
+
+You cannot cancel a Hyperliquid covenant on-chain. Revoke the agent at the exchange instead: `revokeAgentAction('testnet', ladder.agentNameBase)` builds the action, and the trader signs it. With an app agent, this cancels **every** covenant of that app for the trader.
+
+## What to tell traders
+
+- Nobody knows the order before `k` nodes act, and nothing on Ethereum names the trader's account.
+- The funds stay on the exchange. The order fills at the limit price or better, or not at all.
+- Any `k` nodes together could rebuild the order early. If fewer than `k` nodes are online when the level is hit, nothing happens.
+- The SDK README has the full trust statement. Show it to traders in your app.
+
+## Where next
+
+- [Private relay](/blacklight/l1/private-relay) — how the committee exchanges shares
+- [Build a Covenants app](/blacklight/l1/sdk) — the SDK and CLI
+- [Run a relay node](/blacklight/l1/run-a-relay-node) — serve Hyperliquid covenants from your node

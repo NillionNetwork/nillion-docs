@@ -47,7 +47,7 @@ This is what makes reconstruction permissionless without being exploitable: a re
 
 ## Key rotation
 
-Node keys carry a TTL and are rotated on a schedule (every 30 days on mainnet, every 24 hours on testnet). Rotation is additive, not destructive: a node retains older master secrets until the triggers sealed to them have expired, so a rotation never strands work in flight.
+Node keys carry a TTL and are rotated on a schedule (every 30 days on mainnet, every 15 days on testnet). Rotation is additive, not destructive: a node retains older master secrets until the triggers sealed to them have expired, so a rotation never strands work in flight.
 
 Each rotation registers a new `mpk` on-chain, and new triggers are sealed to the newest key. A node that somehow finds the chain's newest key is one it cannot decrypt will detect that at boot and rotate immediately rather than accept work it cannot serve.
 

@@ -26,6 +26,8 @@ const blacklightL1Sidebar = [
     defaultStyle: true,
   },
   'blacklight/l1/sdk',
+  'blacklight/l1/private-relay',
+  'blacklight/l1/hyperliquid',
   {
     type: 'html',
     className: 'sidebar-title',
@@ -33,6 +35,7 @@ const blacklightL1Sidebar = [
     defaultStyle: true,
   },
   'blacklight/l1/run-a-node',
+  'blacklight/l1/run-a-relay-node',
   'blacklight/l1/faucet',
 ];
 

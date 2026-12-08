@@ -92,6 +92,21 @@ The SDK was published as `@nillion/blacklight-l1-sdk`, with a `blacklight-l1-sdk
 
 :::
 
+## Protocol versions
+
+The `TriggerMarket` contract reports its rule set with `PROTOCOL_VERSION()`.
+
+| Network | Protocol version | SDK |
+| --- | --- | --- |
+| Mainnet | **1** | `latest` (0.6.1) or `next` |
+| Testnet (Sepolia) | **3**. Adds the [private relay](/blacklight/l1/private-relay), [Hyperliquid covenants](/blacklight/l1/hyperliquid) and [cancel](#cancel-a-covenant). | `next` (0.8.0-rc.2) |
+
+```bash
+npm install @nillion/covenants-sdk@next viem
+```
+
+SDK 0.8 reads the market's version at `connect` (`client.protocolVersion`), so one app works on both networks. On mainnet, it refuses the testnet-only features and sends nothing. SDK 0.6 does not work on testnet.
+
 ## Quickstart
 
 **1. See who is available.**
@@ -187,6 +202,34 @@ npx covenants post-sponsored --authorization auth.json
 
 Omitting `--payer` means anyone may submit the bundle, so treat the file as a bearer instrument and transmit it privately.
 
+## Cancel a covenant
+
+:::caution Testnet only
+
+Cancel works on the Sepolia testnet only for now.
+
+:::
+
+The author can cancel their own covenant before it fires. The market pays the committee for the shares already posted, and refunds the rest of the escrow.
+
+```bash
+AUTHOR_KEY=0xYOUR_PRIVATE_KEY npx covenants cancel 42
+```
+
+In code:
+
+```ts
+const client = await connect({ pub, wallet });
+if (client.supportsCancel) {
+  const { cancellable } = await client.cancelState(42n);
+  if (cancellable) await client.cancel(42n);
+}
+```
+
+- **Only the author can cancel**, and the author pays the gas.
+- **A Hyperliquid covenant is not cancelled on-chain.** See [Hyperliquid covenants](/blacklight/l1/hyperliquid#cancel).
+- **A cancel does not make the payload secret again.** The committee members already hold their shares, and `k` of them together can still rebuild the payload.
+
 ## Programmatic use
 
 The same operations are available as functions. `seal` produces the ciphertext layers and the commitment; `post` submits them; `reconstruct` and `reconstructAndPost` recover the payload.
@@ -214,6 +257,9 @@ Also exported: `resolveAddresses`, `openLayer`, `mpkFromSecret`, `validateMpk`, 
 | `post-sponsored` | submit and pay for someone else's authorization |
 | `exit-status --node N` | stake, pending tranches, and maturity dates |
 | `retire` / `unretire` | stop or resume accepting work and emissions |
+| `cancel ID` | cancel your own covenant before it fires (testnet only) |
+
+`post --covenant-version 2` posts a [private relay](/blacklight/l1/private-relay) covenant (testnet only). The CLI does not post Hyperliquid covenants: use the SDK functions on [Hyperliquid covenants](/blacklight/l1/hyperliquid).
 
 The full brief lives in the **Agentic coding** banner at the top of this page —
 copy it straight to your clipboard there, no expanding required.
@@ -221,6 +267,8 @@ copy it straight to your clipboard there, no expanding required.
 ## Where next
 
 - [How it Works](/blacklight/l1/how-it-works) — the lifecycle end to end
+- [Private relay](/blacklight/l1/private-relay) — testnet only, shares sent off-chain
+- [Hyperliquid covenants](/blacklight/l1/hyperliquid) — testnet only, conditional Hyperliquid orders
 - [Cryptography](/blacklight/l1/cryptography) — what the guarantees rest on
 - [Contracts](/blacklight/l1/contracts) — mainnet and testnet addresses
 - [Faucet](/blacklight/l1/faucet) — testnet NIL and Sepolia ETH
