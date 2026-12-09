@@ -34,5 +34,5 @@ A node spends a little ETH on every share it posts and every key rotation, so ke
 
 ## Where next
 
-- [Run a Node](/blacklight/l1/run-a-node) — stake the NIL you just claimed
-- [Build a Covenants app](/blacklight/l1/sdk) — post your first trigger
+- [Run a testnet node](/blacklight/l1/run-a-testnet-node) — stake the NIL you just claimed
+- [Build on testnet](/blacklight/l1/build-on-testnet) — post your first trigger

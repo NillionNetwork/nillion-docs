@@ -156,5 +156,5 @@ See Nillion's [Privacy Policy](https://nillion.com/privacy) and [Terms of Servic
 ## Where next
 
 - [How it Works](/blacklight/l1/how-it-works): the lifecycle end to end
-- [Build a Covenants app](/blacklight/l1/sdk): the SDK and CLI your app calls
+- [Build on mainnet](/blacklight/l1/sdk) and [Build on testnet](/blacklight/l1/build-on-testnet): the SDK and CLI your app calls
 - [Faucet](/blacklight/l1/faucet): testnet NIL and Sepolia ETH

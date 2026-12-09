@@ -4,7 +4,7 @@ Blacklight L1 is the network that powers **Nillion Covenants**. Nillion Covenant
 
 No single node ever holds the whole secret ("sell 0.5 ETH"), and no one has to be trusted to release it on time.
 
-Blacklight L1 runs on **Ethereum mainnet**. There is also a testnet on Ethereum Sepolia, where developers and node operators can build and test before going live.
+Blacklight L1 runs on **Ethereum mainnet**. There is also a testnet on Ethereum Sepolia, where developers and node operators can build and test before going live. The testnet runs a newer protocol version, with features that mainnet does not have yet: see [Build on testnet](/blacklight/l1/build-on-testnet).
 
 ## Why it exists
 
@@ -30,9 +30,11 @@ The chain verifies the revealed payload against a commitment made at post time, 
 - [**How it Works**](/blacklight/l1/how-it-works) — the lifecycle end to end
 - [**Cryptography**](/blacklight/l1/cryptography) — the primitives and, importantly, what is *not* protected
 - [**Contracts**](/blacklight/l1/contracts) — deployed mainnet and testnet addresses
-- [**Build a Covenants app**](/blacklight/l1/sdk) — the SDK and CLI, plus a prompt for coding agents
+- [**Build on mainnet**](/blacklight/l1/sdk) — the SDK and CLI, plus a prompt for coding agents
+- [**Build on testnet**](/blacklight/l1/build-on-testnet) — testnet setup, and the features mainnet does not have yet
 - [**Covenants MCP**](/blacklight/l1/mcp) — connect Claude, ChatGPT, Codex, Cursor and other AI assistants to Covenants
-- [**Run a Node**](/blacklight/l1/run-a-node) — earn ETH and NIL rewards
+- [**Run a mainnet node**](/blacklight/l1/run-a-node) — earn ETH and NIL rewards
+- [**Run a testnet node**](/blacklight/l1/run-a-testnet-node) — try it with testnet NIL, and serve the private relay
 - [**Faucet**](/blacklight/l1/faucet) — testnet NIL and Sepolia ETH
 
 ## Not the same as Blacklight L2

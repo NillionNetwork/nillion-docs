@@ -36,7 +36,7 @@ The NIL addresses are **proxies**. Always interact with the proxy, never with th
 cast call $CONFIG_ADDRESS "triggerMarket()(address)" --rpc-url $RPC_URL
 ```
 
-This is why running a node only requires `CONFIG_ADDRESS`: the node resolves the market and registry itself at boot. See [Run a Node](/blacklight/l1/run-a-node).
+This is why running a node only requires `CONFIG_ADDRESS`: the node resolves the market and registry itself at boot. See [Run a mainnet node](/blacklight/l1/run-a-node) or [Run a testnet node](/blacklight/l1/run-a-testnet-node).
 
 ## What each contract does
 
