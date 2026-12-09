@@ -8,7 +8,7 @@ sidebar_label: Private relay
 
 :::caution Testnet only
 
-Private relay covenants run on the **Sepolia testnet only** for now. Mainnet does not have them yet.
+Private relay covenants run on the **Sepolia testnet only** for now. Mainnet does not have them yet. See [Build on testnet](/blacklight/l1/build-on-testnet) for how testnet differs from mainnet.
 
 :::
 
@@ -33,7 +33,7 @@ No share goes on-chain. The payload becomes public in the result transaction, th
 
 :::tip Building with a coding agent?
 
-The **Agentic coding** brief at the top of [Build a Covenants app](/blacklight/l1/sdk) tells your agent how to use private relay covenants. Give it to your agent before you start.
+The **Agentic coding** brief at the top of [Build on testnet](/blacklight/l1/build-on-testnet) tells your agent how to use private relay covenants. Give it to your agent before you start.
 
 :::
 
@@ -77,5 +77,5 @@ const result = await client.post({
 ## Where next
 
 - [Hyperliquid covenants](/blacklight/l1/hyperliquid) — conditional Hyperliquid orders, which also use the relay
-- [Build a Covenants app](/blacklight/l1/sdk) — the SDK and CLI
+- [Build on testnet](/blacklight/l1/build-on-testnet) — testnet setup, and cancel
 - [Run a relay node](/blacklight/l1/run-a-relay-node) — serve these covenants from your node

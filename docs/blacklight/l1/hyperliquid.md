@@ -8,7 +8,7 @@ sidebar_label: Hyperliquid covenants
 
 :::caution Testnet only
 
-Hyperliquid covenants run on the **Sepolia testnet and the Hyperliquid testnet only** for now. Mainnet does not have them yet.
+Hyperliquid covenants run on the **Sepolia testnet and the Hyperliquid testnet only** for now. Mainnet does not have them yet. See [Build on testnet](/blacklight/l1/build-on-testnet) for how testnet differs from mainnet.
 
 :::
 
@@ -29,7 +29,7 @@ The order executes at most once. Nothing comes back on-chain: read the outcome f
 
 :::tip Building with a coding agent?
 
-The **Agentic coding** brief at the top of [Build a Covenants app](/blacklight/l1/sdk) tells your agent how to use Hyperliquid covenants. Give it to your agent before you start.
+The **Agentic coding** brief at the top of [Build on testnet](/blacklight/l1/build-on-testnet) tells your agent how to use Hyperliquid covenants. Give it to your agent before you start.
 
 :::
 
@@ -112,5 +112,5 @@ Show these points to traders in your app before they approve the agent.
 ## Where next
 
 - [Private relay](/blacklight/l1/private-relay) — how the committee exchanges shares
-- [Build a Covenants app](/blacklight/l1/sdk) — the SDK and CLI
+- [Build on testnet](/blacklight/l1/build-on-testnet) — testnet setup, and cancel
 - [Run a relay node](/blacklight/l1/run-a-relay-node) — serve Hyperliquid covenants from your node

@@ -1,20 +1,18 @@
 ---
-title: Run a relay node
+title: Run a private relay node
 description: Turn on the relay on a Blacklight L1 testnet node, so it serves private relay and Hyperliquid covenants.
-sidebar_label: Run a relay node
+sidebar_label: Run a private relay node
 ---
 
-# Run a relay node
+# Run a private relay node
 
 :::caution Testnet only
 
-The relay runs on the **Sepolia testnet only** for now. Do not set these variables on a mainnet node.
+The relay runs on the **Sepolia testnet only** for now. Do not set these variables on a mainnet node. Start from [Run a testnet node](/blacklight/l1/run-a-testnet-node).
 
 :::
 
 A node with the relay on also serves [private relay](/blacklight/l1/private-relay) and [Hyperliquid](/blacklight/l1/hyperliquid) covenants. The committee members send their shares to each other over the relay, not on-chain. A node without the relay serves the usual covenants only, and opens no port.
-
-Start from a working testnet node. See [Run a Node](/blacklight/l1/run-a-node).
 
 ## What you need
 
@@ -68,7 +66,7 @@ Find the testnet `NodeRegistry` address on [Contracts](/blacklight/l1/contracts)
 
 ## Back up
 
-Back up the state directory every hour, as on [Run a Node](/blacklight/l1/run-a-node#back-up-the-nodes-state-file). With the relay on, it also holds the relay's address book and log.
+Back up the state directory every hour, as on [Run a testnet node](/blacklight/l1/run-a-testnet-node#back-up-the-nodes-state-file). With the relay on, it also holds the relay's address book and log.
 
 If you move the node to a new machine, set `RELAY_PUBLIC_ADDR` to the new address.
 

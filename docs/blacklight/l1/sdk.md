@@ -1,11 +1,18 @@
 ---
-title: Build a Covenants app
+title: Build on mainnet
+sidebar_label: Build on mainnet
 description: Build a Covenants app on Blacklight L1 with @nillion/covenants-sdk — seal a payload to a committee of nodes, post it with an on-chain release condition, and reconstruct it when the condition fires.
 ---
 
 import AgentPrompt from '@site/src/components/AgentPrompt';
 
-# Build a Covenants app
+# Build on mainnet
+
+:::note Mainnet
+
+This page is for **Ethereum mainnet**. Everything on it also works on the Sepolia testnet with SDK 0.8 (`next`), and testnet has extra features. See [Build on testnet](/blacklight/l1/build-on-testnet).
+
+:::
 
 A Covenants app seals a payload to a committee of Blacklight L1 nodes, posts it with an on-chain release condition, and reconstructs it when the condition fires. `@nillion/covenants-sdk` is the TypeScript SDK and CLI for building one.
 
@@ -62,50 +69,11 @@ That key needs ETH for gas and the escrow, and NIL for the protocol fee. It is r
 
 `CONFIG_ADDRESS` is the one address an integration pins — every other address resolves from it on-chain. The CLI has a built-in default for mainnet (chain `1`) and the Sepolia testnet (chain `11155111`): whichever deployment was live when that SDK version was published. When you rely on it, the CLI prints it on stderr on every run, because a superseded deployment keeps answering rather than going dark. To target any other deployment, set `CONFIG_ADDRESS` explicitly. See [Contracts](/blacklight/l1/contracts) for what is live.
 
-## Testnet
-
-Pointing `RPC_URL` at a Sepolia endpoint is all it takes:
-
-```bash
-export RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-npx covenants candidates
-```
-
-The CLI then uses the built-in testnet `CONFIG_ADDRESS`, and announces it on stderr. Every command on this page works the same way on testnet.
-
-Testnet NIL and ETH have no value. Get testnet NIL from the [Faucet](/blacklight/l1/faucet), and Sepolia ETH from any public Sepolia faucet. The testnet deployment may be replaced without notice.
-
-In code, the library takes no defaults: create your viem clients for Sepolia, and pass the testnet `CONFIG_ADDRESS` to `resolveAddresses`:
-
-```ts
-import { createPublicClient, http } from 'viem';
-import { sepolia } from 'viem/chains';
-import { resolveAddresses } from '@nillion/covenants-sdk';
-
-const pub = createPublicClient({ chain: sepolia, transport: http(process.env.RPC_URL) });
-const addresses = await resolveAddresses(pub, '0x137c8BFdEd755FD61486e648b2494BE1A1264619');
-```
-
 :::note Renamed from `@nillion/blacklight-l1-sdk`
 
-The SDK was published as `@nillion/blacklight-l1-sdk`, with a `blacklight-l1-sdk` binary. It is now `@nillion/covenants-sdk`, and the binary is `covenants`. If a testnet tutorial uses the old names, swap in the new ones.
+The SDK was published as `@nillion/blacklight-l1-sdk`, with a `blacklight-l1-sdk` binary. It is now `@nillion/covenants-sdk`, and the binary is `covenants`. If an older tutorial uses the old names, swap in the new ones.
 
 :::
-
-## Protocol versions
-
-The `TriggerMarket` contract reports its rule set with `PROTOCOL_VERSION()`.
-
-| Network | Protocol version | SDK |
-| --- | --- | --- |
-| Mainnet | **1** | `latest` (0.6.1) or `next` |
-| Testnet (Sepolia) | **3**. Adds the [private relay](/blacklight/l1/private-relay), [Hyperliquid covenants](/blacklight/l1/hyperliquid) and [cancel](#cancel-a-covenant). | `next` (0.8.0-rc.3) |
-
-```bash
-npm install @nillion/covenants-sdk@next viem
-```
-
-SDK 0.8 reads the market's version at `connect` (`client.protocolVersion`), so one app works on both networks. On mainnet, it refuses the testnet-only features and sends nothing. SDK 0.6 does not work on testnet.
 
 ## Quickstart
 
@@ -204,31 +172,7 @@ Omitting `--payer` means anyone may submit the bundle, so treat the file as a be
 
 ## Cancel a covenant
 
-:::caution Testnet only
-
-Cancel works on the Sepolia testnet only for now.
-
-:::
-
-The author can cancel their own covenant before it fires. The market pays the committee for the shares already posted, and refunds the rest of the escrow.
-
-```bash
-AUTHOR_KEY=0xYOUR_PRIVATE_KEY npx covenants cancel 42
-```
-
-In code:
-
-```ts
-const client = await connect({ pub, wallet });
-if (client.supportsCancel) {
-  const { cancellable } = await client.cancelState(42n);
-  if (cancellable) await client.cancel(42n);
-}
-```
-
-- **Only the author can cancel**, and the author pays the gas.
-- **A Hyperliquid covenant is not cancelled on-chain.** See [Hyperliquid covenants](/blacklight/l1/hyperliquid#cancel).
-- **A cancel does not make the payload secret again.** The committee members already hold their shares, and `k` of them together can still rebuild the payload.
+Cancel works on the Sepolia testnet only for now. See [Cancel a covenant](/blacklight/l1/build-on-testnet#cancel-a-covenant) on Build on testnet.
 
 ## Programmatic use
 
@@ -267,8 +211,7 @@ copy it straight to your clipboard there, no expanding required.
 ## Where next
 
 - [How it Works](/blacklight/l1/how-it-works) — the lifecycle end to end
-- [Private relay](/blacklight/l1/private-relay) — testnet only, shares sent off-chain
-- [Hyperliquid covenants](/blacklight/l1/hyperliquid) — testnet only, conditional Hyperliquid orders
+- [Build on testnet](/blacklight/l1/build-on-testnet) — testnet setup, and the private relay, Hyperliquid covenants and cancel
 - [Cryptography](/blacklight/l1/cryptography) — what the guarantees rest on
 - [Contracts](/blacklight/l1/contracts) — mainnet and testnet addresses
 - [Faucet](/blacklight/l1/faucet) — testnet NIL and Sepolia ETH

@@ -62,5 +62,5 @@ Stake leaves only through an unbonding queue. Earnings and stake are both contro
 
 - [Cryptography](/blacklight/l1/cryptography) — the primitives underneath
 - [Contracts](/blacklight/l1/contracts) — deployed addresses
-- [Run a Node](/blacklight/l1/run-a-node) — join the network
-- [Build a Covenants app](/blacklight/l1/sdk) — seal, post, and reconstruct from TypeScript
+- [Run a mainnet node](/blacklight/l1/run-a-node) or a [testnet node](/blacklight/l1/run-a-testnet-node) — join the network
+- [Build on mainnet](/blacklight/l1/sdk) or [on testnet](/blacklight/l1/build-on-testnet) — seal, post, and reconstruct from TypeScript
