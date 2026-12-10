@@ -1,6 +1,6 @@
 ---
 title: Covenants MCP
-description: Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI assistants to Nillion Covenants with the Covenants MCP server. Explain the protocol, test app ideas, encode conditions, and build and test apps on the testnet, including a sealed Hyperliquid stop.
+description: Connect Claude, ChatGPT, Codex, Grok Build (formerly Cursor), VS Code and other AI assistants to Nillion Covenants with the Covenants MCP server. Explain the protocol, test app ideas, encode conditions, and build and test apps on the testnet, including a sealed Hyperliquid stop.
 sidebar_label: Covenants MCP
 ---
 
@@ -22,7 +22,7 @@ The server's address is:
 https://covenants-mcp.nillion.network/mcp
 ```
 
-It works in Claude (web, desktop and mobile), the ChatGPT desktop app, Claude Code, Codex, Cursor, VS Code and any client that supports remote MCP servers. It needs no API key, account or sign-in, and all of its tools are read-only.
+It works in Claude (web, desktop and mobile), the ChatGPT desktop app, Claude Code, Codex, Grok Build (formerly Cursor), VS Code and any client that supports remote MCP servers. It needs no API key, account or sign-in, and all of its tools are read-only.
 
 None of its tools ask for your RPC endpoint, wallet or payloads, so there's no reason to share them. An assistant can still put anything from your conversation into a tool call, so keep private keys and secret payloads out of chats that use it.
 
@@ -71,7 +71,9 @@ Or add it to `~/.codex/config.toml`:
 url = "https://covenants-mcp.nillion.network/mcp"
 ```
 
-### Cursor
+### Grok Build (formerly Cursor)
+
+Cursor was renamed Grok Build in November 2026. The settings file is still in the `.cursor` folder.
 
 Add this to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in your project:
 
@@ -85,7 +87,7 @@ Add this to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in your project:
 }
 ```
 
-In Cursor's MCP settings, `covenants` should then show as connected, with 15 tools. Cursor's Ask mode doesn't run MCP tools, so use the chat in Agent mode, the default.
+In Grok Build's MCP settings, `covenants` should then show as connected, with 15 tools. Its Ask mode doesn't run MCP tools, so use the chat in Agent mode, the default.
 
 ### VS Code
 
@@ -167,7 +169,7 @@ codex mcp add covenants -- npx -y @nillion/covenants-mcp
 npx -y @nillion/covenants-mcp install-skills
 ```
 
-**Cursor:** add this to `~/.cursor/mcp.json`, then run the same `install-skills` command.
+**Grok Build (formerly Cursor):** add this to `~/.cursor/mcp.json`, then run the same `install-skills` command.
 
 ```json
 {
