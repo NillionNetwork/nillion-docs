@@ -37,6 +37,7 @@ const blacklightL1Sidebar = [
       },
     ],
   },
+  'blacklight/l1/mcp',
   {
     type: 'html',
     className: 'sidebar-title',
