@@ -12,7 +12,7 @@ Hyperliquid covenants run on the **Sepolia testnet and the Hyperliquid testnet o
 
 :::
 
-In a **Hyperliquid covenant**, the sealed payload is a trader's own pre-signed order for a Hyperliquid perpetual. When the condition holds, the committee sends the order to Hyperliquid. Use it for a private stop loss, take profit or entry: nobody sees the order before it fires.
+In a **Hyperliquid covenant**, the sealed payload is a trader's own pre-signed order for a Hyperliquid perpetual. When the condition holds, the committee sends the order to Hyperliquid. Use it for a private stop loss, take profit or entry: nobody outside the committee sees the order before it fires.
 
 The orders go to **HyperCore**, Hyperliquid's own exchange layer with its order book. They do not use HyperEVM or a smart contract. This is why the SDK functions and the node settings have `hypercore` in their names.
 
@@ -103,7 +103,7 @@ You cannot cancel a Hyperliquid covenant on-chain. Revoke the agent at the excha
 
 Show these points to traders in your app before they approve the agent.
 
-- **Private until it fires.** Nobody knows the order before `k` nodes act, and nothing on Ethereum names the trader's account. Anyone who watches the account can see that an agent was approved, and roughly when.
+- **Private until it fires, except from the committee.** Nobody outside the committee knows the order before it fires. Each committee node can read the condition, which includes the price level, and any `k` of them together can open the order. Nothing on Ethereum names the trader's account. Anyone who watches the account can see that an agent was approved, and roughly when.
 - **The funds stay on the exchange.** The agent can place and cancel orders, change leverage, and move funds to sub-accounts or vaults. It cannot withdraw. Your app must not keep the agent key.
 - **The order fills at most once**, at the limit price or better, or not at all.
 - **It relies on the committee.** The order fires when `k` of the committee's nodes agree that the level is hit, so the trader trusts them to act honestly and on time. The app picks the committee.

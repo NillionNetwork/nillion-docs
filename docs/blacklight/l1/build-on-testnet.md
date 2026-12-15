@@ -74,7 +74,7 @@ SDK 0.8 reads the market's version at `connect` (`client.protocolVersion`), so o
 
 ## Cancel a covenant
 
-The author can cancel their own covenant before it fires. The market pays the committee for the shares already posted, and refunds the rest of the escrow.
+The author can cancel their own covenant before it fires. The market pays the committee for the shares already posted, and refunds the rest of the escrow. The NIL protocol fee paid at posting is not refunded.
 
 ```bash
 AUTHOR_KEY=0xYOUR_PRIVATE_KEY npx covenants cancel 42
