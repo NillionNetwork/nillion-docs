@@ -214,7 +214,7 @@ See [Hyperliquid covenants](/blacklight/l1/hyperliquid) for how it works.
 
 The server needs no account and no sign-in. None of its tools ask for your RPC endpoint, private keys or payloads, and it keeps no session state between requests. It doesn't log what you ask or what its tools return. Our hosting provider keeps standard request metadata (such as IP address, user agent, request path and status) for one day for operations and rate limiting. To compute spot prices, the server queries public exchange price feeds.
 
-See Nillion's [Privacy Policy](https://nillion.com/privacy) and [Terms of Service](https://nillion.com/terms).
+See Nillion's [Privacy Policy](https://nillion.com/legal/privacy-policy/) and [Terms of Service](https://nillion.com/legal/terms-of-service/).
 
 ## Troubleshooting
 
