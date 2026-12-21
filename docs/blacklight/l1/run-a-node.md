@@ -60,7 +60,9 @@ The app checks the endpoint live and puts it straight into your `docker run` com
 
 Pull the image and run it with the command the app gives you; your RPC URL from step 3 is already in it. If you skipped step 3, replace the RPC placeholder in the command yourself before running it.
 
-On first boot the node generates its own keys and prints a **REGISTRATION REQUIRED** card with three values. Leave the node running and paste **all three** into the app:
+Ran a node on this machine before? Remove its old container first with `docker rm -f blacklight-l1-node-mainnet`. The keys stay in the volume.
+
+The node runs in the background. On first boot it generates its own keys and shows a **REGISTRATION REQUIRED** card with three values in its log. Read the log with `docker logs blacklight-l1-node-mainnet`, leave the node running and paste **all three** into the app:
 
 - its **operator address**;
 - its **master public key (`mpk`)**;
@@ -98,13 +100,13 @@ The node keeps its operator key, its node ID and its IBE master secrets in a sta
 
 **Back up every hour, not once.** The node makes a new master secret before each key expires (every 30 days), and the new secret is only in the live state file. A covenant is sealed to the key that is valid when it is posted. If you restore an old backup, the node logs `ORPHANED KEY` and cannot open covenants sealed to keys made after that backup.
 
-Copy the whole state directory, while the container is running:
+Copy the whole state directory:
 
 ```bash
 docker cp blacklight-l1-node-mainnet:/data/state ./blacklight-l1-node-state-mainnet-$(date -u +%Y%m%dT%H%M%SZ)
 ```
 
-Run it every hour (for example with cron; in a crontab, write each `%` as `\%`), and keep the copies off the machine. `docker cp` needs the container to be running: the run command uses `--rm`, so a stopped container is gone, and you would have to start the node again to copy the files out.
+Run it every hour (for example with cron; in a crontab, write each `%` as `\%`), and keep the copies off the machine. `docker cp` works while the container exists, running or stopped. After `docker rm -f blacklight-l1-node-mainnet` removes it, the files are only in the volume, and you must start the node again to copy them out.
 
 Treat every backup like a wallet private key: it is unencrypted, and anyone holding it can act as your node.
 
@@ -112,14 +114,14 @@ Losing it does **not** cost you your stake or your earnings — both follow your
 
 ## Restart or move your node
 
-The node's keys live in its Docker volume, not in the container. The run command uses `--rm`, so stopping the node or rebooting the machine deletes the container, but the volume and the keys in it stay. To bring the node back, run the same command again. It picks up its keys and catches up with the chain on its own; there is nothing to register and nothing to sign.
+The node's keys live in its Docker volume, not in the container. The run command uses `--restart unless-stopped`, so Docker starts the node again after a crash or a reboot. If you stopped the node, remove its container with `docker rm -f blacklight-l1-node-mainnet` and run the same command again. The volume and the keys in it stay. The node picks up its keys and catches up with the chain on its own; there is nothing to register and nothing to sign.
 
 ### The run command
 
 This is the command the app gives you at step 4. Replace the RPC placeholder with your endpoint.
 
 ```bash
-docker run -it --rm --init --name blacklight-l1-node-mainnet \
+docker run -d --restart unless-stopped --init --name blacklight-l1-node-mainnet \
   -v blacklight-l1-node-state-mainnet:/data/state \
   -e RPC_URL=<YOUR_MAINNET_RPC_URL> \
   -e CONFIG_ADDRESS=0xa75716772c17818A73104344b5A8888ae24ADc03 \
@@ -131,7 +133,7 @@ docker run -it --rm --init --name blacklight-l1-node-mainnet \
 - **Windows:** put the command on one line and drop the `\` line breaks.
 - **Image tag:** the app always shows the current one. If it differs from the tag here, use the app's.
 - **Keep the volume name.** A different volume name starts a node with new keys, which would need registering again.
-- **To upgrade,** back up, stop the node, and run the same command with the new tag. The state and the variables stay the same.
+- **To upgrade,** back up, remove the container with `docker rm -f blacklight-l1-node-mainnet`, and run the same command with the new tag. The state and the variables stay the same.
 
 If the node was down long enough for its key to expire, it was removed from emissions and stopped earning NIL. On startup it rotates a fresh key; then open the node in the app and click **Rejoin emissions**. Emissions resume from that moment.
 
@@ -154,7 +156,7 @@ You need your newest backup from the [section above](#back-up-the-nodes-state-fi
    This copies the files into the volume, owned by the node's user. On Windows, use one line; in cmd.exe, replace `"$PWD/blacklight-l1-node-state-backup"` with `"%cd%\blacklight-l1-node-state-backup"`.
 3. **Start the node** with the run command above. It boots as the same node, with the same operator address the app shows for it.
 
-If the node prints a **REGISTRATION REQUIRED** card instead, it did not find the restored file and generated new keys. Stop it and repeat step 2, which overwrites them. Don't register the new keys: that creates a second node.
+If its log shows a **REGISTRATION REQUIRED** card instead, it did not find the restored file and generated new keys. Remove its container with `docker rm -f blacklight-l1-node-mainnet`, repeat step 2, which overwrites the keys, and start the node again. Don't register the new keys: that creates a second node.
 
 ## Earning
 
