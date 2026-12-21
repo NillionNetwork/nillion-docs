@@ -26,7 +26,7 @@ A node with the relay on also serves [private relay](/blacklight/l1/private-rela
 Add `--network host`, `RELAY_PUBLIC_ADDR` and, for Hyperliquid, `HYPERCORE_NETWORK` to your run command:
 
 ```bash
-docker run -it --rm --init --name blacklight-l1-node \
+docker run -d --restart unless-stopped --init --name blacklight-l1-node \
   --network host \
   -v blacklight-l1-node-state:/data/state \
   -e RPC_URL=<YOUR_SEPOLIA_RPC_URL> \
