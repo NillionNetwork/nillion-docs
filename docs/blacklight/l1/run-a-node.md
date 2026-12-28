@@ -22,6 +22,12 @@ The **Blacklight L1 node app** at [blacklight-l1.nillion.com](https://blacklight
 
 :::
 
+:::info managed node alternative
+
+If you prefer not to run a machine, the **managed node** option at [managed-blacklight.nillion.com](https://managed-blacklight.nillion.com/) is there for convenience. You stake NIL, and Nillion sets up, monitors and maintains the node and pays its gas. Rewards are harvested automatically, and a service fee is taken from them. The minimum stake is 500,000 NIL (as opposed to 70,000 NIL for a self-hosted node).
+
+:::
+
 ## What you need
 
 - **A machine that stays online.** A node ticks continuously and misses paid work while it is down. A small VPS is plenty.
